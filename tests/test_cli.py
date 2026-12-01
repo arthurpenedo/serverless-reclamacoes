@@ -44,3 +44,21 @@ def test_cli_notas_nan_e_inf_nao_entram_na_media(capsys, tmp_path):
     assert main([str(arq)]) == 0
     saida = json.loads(capsys.readouterr().out)
     assert saida["X"]["reclamacoes"] == 3 and saida["X"]["nota_media"] == 4
+
+
+def test_cli_aceita_csv_com_bom_do_excel(capsys, tmp_path):
+    bom = tmp_path / "bom.csv"
+    bom.write_text("empresa,assunto,estado,nota\nAlfa,cobrança,SP,4\n", encoding="utf-8-sig")
+    assert main([str(bom)]) == 0
+    assert json.loads(capsys.readouterr().out)["Alfa"]["reclamacoes"] == 1
+
+
+def test_cli_roda_como_modulo(monkeypatch, capsys):
+    import runpy
+
+    monkeypatch.setattr("sys.argv", ["serverless-reclamacoes", str(EXEMPLO)])
+    try:
+        runpy.run_module("serverless_reclamacoes.cli", run_name="__main__")
+    except SystemExit as saiu:
+        assert saiu.code == 0
+    assert "reclamacoes" in capsys.readouterr().out
