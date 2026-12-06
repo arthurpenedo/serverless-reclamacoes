@@ -15,7 +15,10 @@ def agregar(texto_csv: str) -> dict[str, dict]:
     Linhas sem empresa são ignoradas; só notas de 1 a 5 entram na média.
     Falta de coluna obrigatória levanta ValueError.
     """
-    leitor = csv.DictReader(io.StringIO(texto_csv))
+    cabecalho = texto_csv.lstrip(chr(0xFEFF)).split(chr(10), 1)[0]
+    # Excel em português exporta com ";"
+    separador = ";" if cabecalho.count(";") > cabecalho.count(",") else ","
+    leitor = csv.DictReader(io.StringIO(texto_csv), delimiter=separador)
     if leitor.fieldnames:  # planilhas exportam "Empresa" ou " nota": não rejeitar por maiúscula ou espaço
         leitor.fieldnames = [(c or "").strip().lower() for c in leitor.fieldnames]
     faltam = [c for c in COLUNAS if c not in (leitor.fieldnames or [])]

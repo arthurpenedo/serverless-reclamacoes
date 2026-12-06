@@ -43,3 +43,8 @@ def test_cabecalho_com_maiuscula_e_espaco_e_aceito():
 def test_coluna_ausente():
     with pytest.raises(ValueError, match="nota"):
         agregar("empresa,assunto,estado\nX,a,SP\n")
+
+
+def test_csv_com_ponto_e_virgula_do_excel_em_portugues():
+    r = agregar("Empresa;Assunto;Estado;Nota\nX;Cobrança;SP;4,0\nX;Cobrança;RJ;2\n")
+    assert r == {"X": {"reclamacoes": 2, "nota_media": 3.0, "assunto_mais_comum": "Cobrança"}}
