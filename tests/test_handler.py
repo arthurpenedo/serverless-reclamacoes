@@ -58,6 +58,13 @@ def test_chave_com_espaco_codificada(nuvem):
     assert handler(evento("entrada/mes+10.csv")) == {"empresas": 3}
 
 
+def test_ponto_na_pasta_nao_corta_o_nome_do_resumo(nuvem):
+    s3, _ = nuvem
+    s3.put_object(Bucket=BUCKET, Key="entrada/v1.0/dados", Body=EXEMPLO.read_bytes())
+    assert handler(evento("entrada/v1.0/dados")) == {"empresas": 3}
+    s3.get_object(Bucket=BUCKET, Key="resumo/v1.0/dados.json")  # antes gravava em resumo/v1.json
+
+
 def test_resumo_nao_dispara_de_novo(nuvem):
     s3, _ = nuvem
     s3.put_object(Bucket=BUCKET, Key="resumo/x.json", Body=b"{}")

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from decimal import Decimal
+from pathlib import PurePosixPath
 from urllib.parse import unquote_plus
 
 import boto3
@@ -26,7 +27,7 @@ def processar(s3, tabela, bucket: str, chave: str) -> int:
     """Processa um objeto; devolve quantas empresas foram gravadas."""
     texto = s3.get_object(Bucket=bucket, Key=chave)["Body"].read().decode("utf-8-sig")
     resumo = agregar(texto)
-    nome = chave.removeprefix(PREFIXO_ENTRADA).rsplit(".", 1)[0]
+    nome = str(PurePosixPath(chave.removeprefix(PREFIXO_ENTRADA)).with_suffix(""))  # "v1.0/x" não vira "v1"
     s3.put_object(
         Bucket=bucket,
         Key=f"{PREFIXO_SAIDA}{nome}.json",
