@@ -13,8 +13,10 @@ def agregar(texto_csv: str) -> dict[str, dict]:
     """Devolve {empresa: {reclamacoes, nota_media, assunto_mais_comum}}.
 
     Linhas sem empresa são ignoradas; só notas de 1 a 5 entram na média.
-    Falta de coluna obrigatória levanta ValueError.
+    Falta de coluna obrigatória levanta ValueError; entrada que não é texto levanta TypeError.
     """
+    if not isinstance(texto_csv, str):
+        raise TypeError(f"texto_csv precisa ser str, não {type(texto_csv).__name__}")
     cabecalho = texto_csv.lstrip(chr(0xFEFF)).split(chr(10), 1)[0]
     # Excel em português exporta com ";"
     separador = ";" if cabecalho.count(";") > cabecalho.count(",") else ","

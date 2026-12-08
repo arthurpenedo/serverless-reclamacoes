@@ -45,6 +45,12 @@ def test_coluna_ausente():
         agregar("empresa,assunto,estado\nX,a,SP\n")
 
 
+@pytest.mark.parametrize("entrada", [None, b"empresa,assunto,estado,nota\n", 42])
+def test_entrada_que_nao_e_texto_levanta_typeerror(entrada):
+    with pytest.raises(TypeError, match="texto_csv precisa ser str"):
+        agregar(entrada)
+
+
 def test_csv_com_ponto_e_virgula_do_excel_em_portugues():
     r = agregar("Empresa;Assunto;Estado;Nota\nX;Cobrança;SP;4,0\nX;Cobrança;RJ;2\n")
     assert r == {"X": {"reclamacoes": 2, "nota_media": 3.0, "assunto_mais_comum": "Cobrança"}}
