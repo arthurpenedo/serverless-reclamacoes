@@ -41,6 +41,11 @@ def evento(chave):
     return {"Records": [{"s3": {"bucket": {"name": BUCKET}, "object": {"key": chave}}}]}
 
 
+@pytest.mark.parametrize("evt", [{}, None, [], "texto", {"Records": None}, {"Records": "x"}])
+def test_evento_sem_registros_validos_nao_quebra(nuvem, evt):
+    assert handler(evt) == {"empresas": 0}
+
+
 def test_handler_grava_s3_e_dynamo(nuvem):
     s3, tabela = nuvem
     s3.put_object(Bucket=BUCKET, Key="entrada/out-2026.csv", Body=EXEMPLO.read_bytes())

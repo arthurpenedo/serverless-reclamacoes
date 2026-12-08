@@ -45,10 +45,13 @@ def processar(s3, tabela, bucket: str, chave: str) -> int:
 
 
 def handler(event, context=None):
+    registros = event.get("Records") if isinstance(event, dict) else None
+    if not isinstance(registros, list):  # evento de teste do console ({}) ou formato inesperado: nada a fazer
+        return {"empresas": 0}
     s3 = boto3.client("s3")
     tabela = boto3.resource("dynamodb").Table(os.environ["TABELA"])
     gravadas = 0
-    for registro in event.get("Records", []):
+    for registro in registros:
         bucket = registro["s3"]["bucket"]["name"]
         chave = unquote_plus(registro["s3"]["object"]["key"])
         if not chave.startswith(PREFIXO_ENTRADA):  # evita laço: o resumo não dispara de novo
