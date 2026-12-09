@@ -25,6 +25,10 @@ def _para_dynamo(valor):
 
 def processar(s3, tabela, bucket: str, chave: str) -> int:
     """Processa um objeto; devolve quantas empresas foram gravadas."""
+    for rotulo, valor in (("bucket", bucket), ("chave", chave)):
+        if not isinstance(valor, str):  # antes de chamar o S3: o erro apontava só um `removeprefix` depois
+            msg = f"{rotulo} precisa ser str, não {type(valor).__name__}"
+            raise TypeError(msg)
     texto = s3.get_object(Bucket=bucket, Key=chave)["Body"].read().decode("utf-8-sig")
     resumo = agregar(texto)
     nome = str(PurePosixPath(chave.removeprefix(PREFIXO_ENTRADA)).with_suffix(""))  # "v1.0/x" não vira "v1"

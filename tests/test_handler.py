@@ -6,7 +6,7 @@ import boto3
 import pytest
 from moto import mock_aws
 
-from serverless_reclamacoes.handler import handler
+from serverless_reclamacoes.handler import handler, processar
 
 EXEMPLO = Path(__file__).parent.parent / "dados" / "exemplo.csv"
 BUCKET = "reclamacoes-teste"
@@ -86,3 +86,13 @@ def test_csv_com_bom_do_excel(nuvem):
     s3, _ = nuvem
     s3.put_object(Bucket=BUCKET, Key="entrada/bom.csv", Body=b"\xef\xbb\xbf" + EXEMPLO.read_bytes())
     assert handler(evento("entrada/bom.csv")) == {"empresas": 3}
+
+
+@pytest.mark.parametrize(
+    ("bucket", "chave", "campo"),
+    [(None, "entrada/a.csv", "bucket"), ("b", None, "chave"), ("b", 5, "chave")],
+)
+def test_processar_com_bucket_ou_chave_de_tipo_errado_levanta_typeerror(bucket, chave, campo):
+    # falha antes de tocar no S3: os argumentos None nem chegam a ser usados
+    with pytest.raises(TypeError, match=f"{campo} precisa ser str"):
+        processar(None, None, bucket, chave)
