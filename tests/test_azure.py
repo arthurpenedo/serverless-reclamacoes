@@ -29,3 +29,13 @@ def test_function_app_registra_gatilho():
 
     funcoes = function_app.app.get_functions()
     assert [f.get_function_name() for f in funcoes] == ["resumir"]
+
+
+@pytest.mark.parametrize(
+    ("nome", "conteudo", "campo"),
+    [(None, b"a", "nome"), (5, b"a", "nome"), ("a.csv", None, "conteudo"), ("a.csv", "texto", "conteudo")],
+)
+def test_resumir_blob_com_tipo_errado_levanta_typeerror_claro(nome, conteudo, campo):
+    # antes: AttributeError "'NoneType' object has no attribute 'decode'"
+    with pytest.raises(TypeError, match=f"{campo} precisa ser"):
+        resumir_blob(nome, conteudo)
