@@ -29,7 +29,12 @@ def processar(s3, tabela, bucket: str, chave: str) -> int:
         if not isinstance(valor, str):  # antes de chamar o S3: o erro apontava só um `removeprefix` depois
             msg = f"{rotulo} precisa ser str, não {type(valor).__name__}"
             raise TypeError(msg)
-    texto = s3.get_object(Bucket=bucket, Key=chave)["Body"].read().decode("utf-8-sig")
+    bruto = s3.get_object(Bucket=bucket, Key=chave)["Body"].read()
+    try:
+        texto = bruto.decode("utf-8-sig")
+    except UnicodeDecodeError as erro:  # CSV salvo em Latin-1/Windows-1252 pelo Excel
+        msg = f"{chave} não está em UTF-8 (salve o CSV como UTF-8): {erro.reason} na posição {erro.start}"
+        raise ValueError(msg) from erro
     resumo = agregar(texto)
     nome = str(PurePosixPath(chave.removeprefix(PREFIXO_ENTRADA)).with_suffix(""))  # "v1.0/x" não vira "v1"
     s3.put_object(

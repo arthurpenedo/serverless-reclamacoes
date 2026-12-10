@@ -96,3 +96,14 @@ def test_processar_com_bucket_ou_chave_de_tipo_errado_levanta_typeerror(bucket, 
     # falha antes de tocar no S3: os argumentos None nem chegam a ser usados
     with pytest.raises(TypeError, match=f"{campo} precisa ser str"):
         processar(None, None, bucket, chave)
+
+
+def test_csv_em_latin1_levanta_valueerror_com_a_chave_e_nao_grava_nada(nuvem):
+    # antes: UnicodeDecodeError cru, sem dizer qual objeto do S3 estava errado
+    s3, tabela = nuvem
+    corpo = "empresa,assunto,estado,nota\nAção,cobrança,SP,5\n".encode("latin-1")
+    s3.put_object(Bucket=BUCKET, Key="entrada/latin.csv", Body=corpo)
+    with pytest.raises(ValueError, match=r"entrada/latin\.csv não está em UTF-8"):
+        handler(evento("entrada/latin.csv"))
+    assert "Contents" not in s3.list_objects_v2(Bucket=BUCKET, Prefix="resumo/")
+    assert tabela.scan()["Items"] == []
