@@ -22,5 +22,10 @@ def resumir_blob(nome: str, conteudo: bytes) -> tuple[str, str]:
         msg = f"conteudo precisa ser bytes, não {type(conteudo).__name__}"
         raise TypeError(msg)
     base = nome.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-    resumo = agregar(conteudo.decode("utf-8-sig"))
+    try:
+        texto = conteudo.decode("utf-8-sig")
+    except UnicodeDecodeError as erro:  # CSV salvo em Latin-1/Windows-1252 pelo Excel
+        msg = f"{nome} não está em UTF-8 (salve o CSV como UTF-8): {erro.reason} na posição {erro.start}"
+        raise ValueError(msg) from erro
+    resumo = agregar(texto)
     return f"{base}.json", json.dumps(resumo, ensure_ascii=False, indent=2)
