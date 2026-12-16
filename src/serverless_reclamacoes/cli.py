@@ -7,12 +7,14 @@ import json
 import sys
 from pathlib import Path
 
+from . import __version__
 from .nucleo import agregar
 
 
 def main(argv=None) -> int:
     """Devolve 0 se deu certo e 2 se o arquivo não pôde ser lido (mesmo código dos outros projetos)."""
     p = argparse.ArgumentParser(prog="serverless-reclamacoes", description=__doc__)
+    p.add_argument("--version", action="version", version=f"serverless-reclamacoes {__version__}")
     p.add_argument("csv", type=Path, help="arquivo CSV (empresa,assunto,estado,nota)")
     args = p.parse_args(argv)
     try:
