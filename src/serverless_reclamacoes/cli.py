@@ -28,6 +28,8 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as erro:
         print(f"erro: {erro}", file=sys.stderr)
         return 2
+    if not resumo:
+        print(f"aviso: {args.csv.name} não tem nenhuma linha de dados (só cabeçalho?)", file=sys.stderr)
     print(json.dumps(resumo, ensure_ascii=False, indent=2))
     return 0
 

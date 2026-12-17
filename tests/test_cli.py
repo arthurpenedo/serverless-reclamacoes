@@ -67,3 +67,11 @@ def test_cli_roda_como_modulo(monkeypatch, capsys):
 def test_cli_pasta_no_lugar_do_arquivo_da_mensagem_clara(capsys, tmp_path):
     assert main([str(tmp_path)]) == 2
     assert "é uma pasta" in capsys.readouterr().err
+
+
+def test_cli_so_cabecalho_avisa_em_vez_de_imprimir_json_vazio(capsys, tmp_path):
+    arq = tmp_path / "so_cab.csv"
+    arq.write_text("empresa,assunto,estado,nota\n", encoding="utf-8")
+    assert main([str(arq)]) == 0
+    saida = capsys.readouterr()
+    assert "nenhuma linha de dados" in saida.err
