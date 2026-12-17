@@ -17,6 +17,9 @@ def main(argv=None) -> int:
     p.add_argument("--version", action="version", version=f"serverless-reclamacoes {__version__}")
     p.add_argument("csv", type=Path, help="arquivo CSV (empresa,assunto,estado,nota)")
     args = p.parse_args(argv)
+    if args.csv.is_dir():
+        print(f"erro: {args.csv} é uma pasta; informe um arquivo .csv", file=sys.stderr)
+        return 2
     try:
         resumo = agregar(args.csv.read_text(encoding="utf-8-sig"))
     except UnicodeDecodeError:

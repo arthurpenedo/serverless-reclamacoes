@@ -62,3 +62,8 @@ def test_cli_roda_como_modulo(monkeypatch, capsys):
     except SystemExit as saiu:
         assert saiu.code == 0
     assert "reclamacoes" in capsys.readouterr().out
+
+
+def test_cli_pasta_no_lugar_do_arquivo_da_mensagem_clara(capsys, tmp_path):
+    assert main([str(tmp_path)]) == 2
+    assert "é uma pasta" in capsys.readouterr().err
